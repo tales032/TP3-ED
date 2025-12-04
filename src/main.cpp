@@ -1,42 +1,77 @@
 #include <iostream>
+#include <sstream>
 #include "endereco.h"
 #include "logradouro.h"
+#include "palavra.h"
 using namespace std;
 
 int main() {
-   cout << "=== TESTE TAD LOGRADOURO ===" << endl << endl;
+   cout << "=== TESTE TAD PALAVRA (AVL) ===" << endl << endl;
    
-   // Criar logradouro
-   Logradouro* log1 = new Logradouro(34099, "AVE FAZENDA VELHA");
+   IndicePalavras* indice = new IndicePalavras();
    
-   // Adicionar 3 endereços (do input)
-   string linha1 = "03409900805;34099;AVE;FAZENDA VELHA;805;Jardim Felicidade;NORTE;31742497;612386.115549229;7807139.255003010";
-   string linha2 = "03409900615;34099;AVE;FAZENDA VELHA;615;Jardim Felicidade;NORTE;31742497;612293.341077555;7807320.199156330";
-   string linha3 = "03409900504;34099;AVE;FAZENDA VELHA;504;Jardim Felicidade;NORTE;31742630;612137.386580276;7807342.884683320";
+   // Simular indexação do exemplo do PDF (Figura 4)
+   // Logradouro: "CALDEIRA BRANT" (IdLog: 11640)
+   indice->inserir("CALDEIRA", 11640);
+   indice->inserir("BRANT", 11640);
    
-   Endereco* e1 = Endereco::criarDeLinha(linha1);
-   Endereco* e2 = Endereco::criarDeLinha(linha2);
-   Endereco* e3 = Endereco::criarDeLinha(linha3);
+   // Logradouro: "JOAO EDMUNDO CALDEIRA BRANT" (IdLog: 22023)
+   indice->inserir("JOAO", 22023);
+   indice->inserir("EDMUNDO", 22023);
+   indice->inserir("CALDEIRA", 22023);
+   indice->inserir("BRANT", 22023);
    
-   log1->adicionarEndereco(e1);
-   log1->adicionarEndereco(e2);
-   log1->adicionarEndereco(e3);
+   // Logradouro: "VINICIUS CALDEIRA BRANT" (IdLog: 303884)
+   indice->inserir("VINICIUS", 303884);
+   indice->inserir("CALDEIRA", 303884);
+   indice->inserir("BRANT", 303884);
    
-   // Calcular médias
-   log1->calcularCoordenadasMedias();
+   // Logradouro: "BRANT HORTA" (IdLog: 104593)
+   indice->inserir("BRANT", 104593);
+   indice->inserir("HORTA", 104593);
    
-   // Imprimir
-   log1->imprimir();
+   // Imprimir índice completo
+   indice->imprimir();
    
-   // Testar distância
-   double latOrigem = 608452.773931765;
-   double longOrigem = 7808105.782629484;
-   double distancia = log1->calcularDistancia(latOrigem, longOrigem);
+   cout << "\n=== TESTE DE BUSCA ===" << endl;
    
-   cout << "\nDistância até origem: " << distancia << endl;
+   // Buscar palavra "BRANT"
+   cout << "\nBuscando 'BRANT':" << endl;
+   NoIdLog* lista = indice->buscar("BRANT");
+   if (lista != nullptr) {
+       cout << "Logradouros encontrados: ";
+       while (lista != nullptr) {
+           cout << lista->idLog;
+           if (lista->proximo != nullptr) cout << ", ";
+           lista = lista->proximo;
+       }
+       cout << endl;
+   } else {
+       cout << "Nenhum logradouro encontrado." << endl;
+   }
    
-   delete log1;
+   // Buscar palavra "CALDEIRA"
+   cout << "\nBuscando 'CALDEIRA':" << endl;
+   lista = indice->buscar("CALDEIRA");
+   if (lista != nullptr) {
+       cout << "Logradouros encontrados: ";
+       while (lista != nullptr) {
+           cout << lista->idLog;
+           if (lista->proximo != nullptr) cout << ", ";
+           lista = lista->proximo;
+       }
+       cout << endl;
+   }
    
-   cout << "\n✅ TAD Logradouro funcionando!" << endl;
+   // Buscar palavra inexistente
+   cout << "\nBuscando 'INEXISTENTE':" << endl;
+   lista = indice->buscar("INEXISTENTE");
+   if (lista == nullptr) {
+       cout << "Palavra não encontrada (correto!)." << endl;
+   }
+   
+   delete indice;
+   
+   cout << "\n✅ TAD Palavra (AVL) funcionando!" << endl;
    return 0;
 }
